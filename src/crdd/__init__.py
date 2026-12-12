@@ -19,13 +19,30 @@ passes over one batch read the same.
 
 from __future__ import annotations
 
-__all__ = ["Ledger", "SLOT", "GRADES", "__version__"]
+__all__ = ["Ledger", "SLOT", "GRADES", "REJECT_CODES", "FLOOR_MAX",
+           "LIMIT_MAX", "__version__"]
 
 __version__ = "1"
 
 GRADES = (("fresh", "dup", "flaky"))
 
 SLOT = {name: position for position, name in enumerate(GRADES)}
+
+#: The five whole-line refusal codes, in intake order.  A line is taken whole
+#: or refused under the first rule it broke; every tally always carries all
+#: five codes (zero when the batch had no line of that kind).
+REJECT_CODES = (
+    "bad_shape",    # field count / non-text line / blank filing
+    "bad_bucket",   # scope is not bkt-####
+    "bad_frame",    # signature frame does not match the frame grammar
+    "bad_depth",   # weight is not an integer inside 1..24
+    "bad_state",    # grade is not one of the three desk states
+)
+
+#: A question floor is a hit-count threshold in 0..12; a cap trims the ranked
+#: list to 1..16 rows.  Booleans are not accepted as integers.
+FLOOR_MAX = 12
+LIMIT_MAX = 16
 
 
 class Ledger:
